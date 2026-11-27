@@ -8,5 +8,5 @@ test('Verify login with valid credentials', async ({ page }) => {
   await expect(page).toHaveURL('https://practicesoftwaretesting.com/account');
   await expect(page.getByTestId('page-title')).toHaveText('My account');
   await expect(page.getByTestId('nav-menu')).toHaveText('Jane Doe');
-
+  
 });
