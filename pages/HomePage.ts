@@ -9,7 +9,7 @@ export class HomePage {
     constructor(page: Page) {
         this.page = page;
         this.header = new HeaderFragment(page);
-        this.productNames = this.page.locator('[data-test="product-name"]');
+        this.productNames = this.page.getByTestId('product-name');
     }
 
     async open(): Promise<void> {
