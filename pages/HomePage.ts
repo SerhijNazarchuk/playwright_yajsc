@@ -8,6 +8,7 @@ export class HomePage {
     sortDropdown: Locator;
     sortingCompleted: Locator;
     productPrices: Locator;
+    filterCompleted: Locator;
 
     constructor(page: Page) {
         this.page = page;
@@ -16,6 +17,7 @@ export class HomePage {
         this.sortDropdown = this.page.getByTestId('sort');
         this.sortingCompleted = this.page.getByTestId('sorting_completed');
         this.productPrices = this.page.getByTestId('product-price');
+        this.filterCompleted = this.page.getByTestId('filter_completed');
     }
 
     async open(): Promise<void> {
@@ -36,5 +38,9 @@ export class HomePage {
 
     async getProductPrices(): Promise<string[]> {
         return await this.productPrices.allTextContents();
+    }
+
+    async filterByCategory(category: string): Promise<void> {
+        await this.page.getByLabel(category, { exact: true }).check();
     }
 }
