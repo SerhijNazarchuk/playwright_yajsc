@@ -8,6 +8,7 @@ export class ProductPage {
     productPrice: Locator;
     addToCartButton: Locator;
     addToFavouritesButton: Locator;
+    alert: Locator;
     constructor(page: Page) {
         this.page = page;
         this.header = new HeaderFragment(page);
@@ -15,5 +16,10 @@ export class ProductPage {
         this.productPrice = this.page.getByTestId('unit-price');
         this.addToCartButton = this.page.getByTestId('add-to-cart');
         this.addToFavouritesButton = this.page.getByTestId('add-to-favorites');
+        this.alert = this.page.getByRole('alert');
+    }
+
+    async addToCart(): Promise<void> {
+        await this.addToCartButton.click();
     }
 }
