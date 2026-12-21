@@ -8,7 +8,12 @@ export class HomePage {
     sortDropdown: Locator;
     sortingCompleted: Locator;
     productPrices: Locator;
+    productCards: Locator;
     filterCompleted: Locator;
+    firstAvailableProduct: Locator;
+    firstAvailableProductName: Locator;
+    firstAvailableProductPrice: Locator;
+
 
     constructor(page: Page) {
         this.page = page;
@@ -18,6 +23,10 @@ export class HomePage {
         this.sortingCompleted = this.page.getByTestId('sorting_completed');
         this.productPrices = this.page.getByTestId('product-price');
         this.filterCompleted = this.page.getByTestId('filter_completed');
+        this.productCards = this.page.getByTestId(/^product-[0-9A-Z]+$/);
+        this.firstAvailableProduct = this.productCards.filter({ hasNot: this.page.getByTestId('out-of-stock') }).first();
+        this.firstAvailableProductName = this.firstAvailableProduct.getByTestId('product-name');
+        this.firstAvailableProductPrice = this.firstAvailableProduct.getByTestId('product-price');
     }
 
     async open(): Promise<void> {
