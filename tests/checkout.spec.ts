@@ -1,15 +1,23 @@
 import { test, expect } from '../fixtures/fixtures';
+import { BillingAddress, CreditCard } from '../pages/CheckoutPage';
 
 const USER_NAME = 'Jane Doe';
-const COUNTRY = 'Austria';
-const POSTAL_CODE = '1010';
-const HOUSE_NUMBER = '98';
-const STATE = 'Vienna';
-const CARD_NUMBER = '1111-1111-1111-1111';
-const CVV = '111';
-const CARD_HOLDER_NAME = 'Jane Doe';
 const MONTHS_UNTIL_EXPIRATION = 3;
 const PAYMENT_SUCCESS_TEXT = 'Payment was successful';
+
+const BILLING_ADDRESS: BillingAddress = {
+    country: 'Austria',
+    postalCode: '1010',
+    houseNumber: '98',
+    state: 'Vienna',
+};
+
+const CREDIT_CARD: CreditCard = {
+    cardNumber: '1111-1111-1111-1111',
+    expirationDate: getExpirationDate(MONTHS_UNTIL_EXPIRATION),
+    cvv: '111',
+    cardHolderName: 'Jane Doe',
+};
 
 function getExpirationDate(monthsAhead: number): string {
     const date = new Date();
@@ -37,15 +45,10 @@ test('Logged in user buys the first available product with a credit card', async
     await expect(loggedInApp.checkoutPage.loggedInMessage).toContainText(`Hello ${USER_NAME}`);
 
     await loggedInApp.checkoutPage.proceedToBillingButton.click();
-    await loggedInApp.checkoutPage.fillBillingAddress(COUNTRY, POSTAL_CODE, HOUSE_NUMBER, STATE);
+    await loggedInApp.checkoutPage.fillBillingAddress(BILLING_ADDRESS);
     await expect(loggedInApp.checkoutPage.proceedToPaymentButton).toBeEnabled();
 
     await loggedInApp.checkoutPage.proceedToPaymentButton.click();
-    await loggedInApp.checkoutPage.payWithCreditCard(
-        CARD_NUMBER,
-        getExpirationDate(MONTHS_UNTIL_EXPIRATION),
-        CVV,
-        CARD_HOLDER_NAME,
-    );
+    await loggedInApp.checkoutPage.payWithCreditCard(CREDIT_CARD);
     await expect(loggedInApp.checkoutPage.paymentSuccessMessage).toHaveText(PAYMENT_SUCCESS_TEXT);
 });

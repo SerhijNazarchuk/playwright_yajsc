@@ -1,6 +1,20 @@
 import { Locator, Page } from '@playwright/test';
 import { HeaderFragment } from './fragments/HeaderFragment';
 
+export interface BillingAddress {
+    country: string;
+    postalCode: string;
+    houseNumber: string;
+    state: string;
+}
+
+export interface CreditCard {
+    cardNumber: string;
+    expirationDate: string;
+    cvv: string;
+    cardHolderName: string;
+}
+
 export class CheckoutPage {
     page: Page;
     header: HeaderFragment;
@@ -50,19 +64,19 @@ export class CheckoutPage {
         this.paymentSuccessMessage = this.page.getByTestId('payment-success-message');
     }
 
-    async fillBillingAddress(country: string, postalCode: string, houseNumber: string, state: string): Promise<void> {
-        await this.countrySelect.selectOption({ label: country });
-        await this.postalCodeField.fill(postalCode);
-        await this.houseNumberField.fill(houseNumber);
-        await this.stateField.fill(state);
+    async fillBillingAddress(billingAddress: BillingAddress): Promise<void> {
+        await this.countrySelect.selectOption({ label: billingAddress.country });
+        await this.postalCodeField.fill(billingAddress.postalCode);
+        await this.houseNumberField.fill(billingAddress.houseNumber);
+        await this.stateField.fill(billingAddress.state);
     }
 
-    async payWithCreditCard(cardNumber: string, expirationDate: string, cvv: string, cardHolderName: string): Promise<void> {
+    async payWithCreditCard(creditCard: CreditCard): Promise<void> {
         await this.paymentMethodSelect.selectOption({ label: 'Credit Card' });
-        await this.cardNumberField.fill(cardNumber);
-        await this.expirationDateField.fill(expirationDate);
-        await this.cvvField.fill(cvv);
-        await this.cardHolderNameField.fill(cardHolderName);
+        await this.cardNumberField.fill(creditCard.cardNumber);
+        await this.expirationDateField.fill(creditCard.expirationDate);
+        await this.cvvField.fill(creditCard.cvv);
+        await this.cardHolderNameField.fill(creditCard.cardHolderName);
         await this.finishButton.click();
     }
 }
