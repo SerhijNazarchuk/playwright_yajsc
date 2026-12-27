@@ -4,6 +4,7 @@ import { App } from '../pages/App';
 const USER_EMAIL = 'customer@practicesoftwaretesting.com';
 const USER_PASSWORD = 'welcome01';
 const USER_NAME = 'Jane Doe';
+const API_URL = 'https://api.practicesoftwaretesting.com';
 
 type MyFixtures = {
     app: App;
@@ -16,13 +17,17 @@ export const test = base.extend<MyFixtures>({
         await use(app);
     },
 
-    loggedInApp: async ({ app }, use) => {
-        await app.homePage.open();
-        await app.homePage.header.clickSignIn();
-        await app.loginPage.performLogin(USER_EMAIL, USER_PASSWORD);
+    loggedInApp: async ({ app, request }, use) => {
+        const response = await request.post(`${API_URL}/users/login`, {
+            data: { email: USER_EMAIL, password: USER_PASSWORD },
+        });
+        expect(response.status()).toBe(200);
+        const { access_token: token } = await response.json();
 
-        await expect(app.page).toHaveURL(/\/account$/);
-        await expect(app.accountPage.header.navMenu).toHaveText(USER_NAME);
+        await app.homePage.open();
+        await app.page.evaluate((value) => localStorage.setItem('auth-token', value), token);
+        await app.page.reload();
+        await expect(app.homePage.header.navMenu).toHaveText(USER_NAME);
 
         await use(app);
     },
