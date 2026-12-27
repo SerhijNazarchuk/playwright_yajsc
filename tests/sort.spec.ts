@@ -1,5 +1,4 @@
-import { test, expect } from '@playwright/test';
-import { HomePage } from '../pages/HomePage';
+import { test, expect } from '../fixtures/fixtures';
 
 const toPrice = (text: string): number => parseFloat(text.replace('$', ''));
 
@@ -14,31 +13,27 @@ const SORT_BY_PRICE = [
 ];
 
 for (const { option, compare } of SORT_BY_NAME) {
-    test(`Verify user can sort products by name: ${option}`, async ({ page }) => {
-        const homePage = new HomePage(page);
+    test(`Verify user can sort products by name: ${option}`, async ({ app }) => {
+        await app.homePage.open();
+        await app.homePage.sortBy(option);
+        await expect(app.homePage.sortingCompleted).toBeVisible();
 
-        await homePage.open();
-        await homePage.sortBy(option);
-        await expect(homePage.sortingCompleted).toBeVisible();
-
-        const actualNames = await homePage.getProductNames();
+        const actualNames = await app.homePage.getProductNames();
         const expectedNames = [...actualNames].sort(compare);
 
-        await expect(homePage.productNames).toHaveText(expectedNames);
+        await expect(app.homePage.productNames).toHaveText(expectedNames);
     });
 }
 
 for (const { option, compare } of SORT_BY_PRICE) {
-    test(`Verify user can sort products by price: ${option}`, async ({ page }) => {
-        const homePage = new HomePage(page);
+    test(`Verify user can sort products by price: ${option}`, async ({ app }) => {
+        await app.homePage.open();
+        await app.homePage.sortBy(option);
+        await expect(app.homePage.sortingCompleted).toBeVisible();
 
-        await homePage.open();
-        await homePage.sortBy(option);
-        await expect(homePage.sortingCompleted).toBeVisible();
-
-        const actualPrices = await homePage.getProductPrices();
+        const actualPrices = await app.homePage.getProductPrices();
         const expectedPrices = [...actualPrices].sort(compare);
 
-        await expect(homePage.productPrices).toHaveText(expectedPrices);
+        await expect(app.homePage.productPrices).toHaveText(expectedPrices);
     });
 }

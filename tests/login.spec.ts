@@ -1,19 +1,14 @@
-import { test, expect } from '@playwright/test';
-import { LoginPage } from '../pages/LoginPage';
-import { HomePage } from '../pages/HomePage';
-import { AccountPage } from '../pages/AccountPage';
+import { test, expect } from '../fixtures/fixtures';
 
-test('Verify login with valid credentials', async ({ page }) => {
+const USER_EMAIL = 'customer@practicesoftwaretesting.com';
+const USER_PASSWORD = 'welcome01';
+const USER_NAME = 'Jane Doe';
 
-  const homePage = new HomePage(page);
-  const loginPage = new LoginPage(page);
-  const accountPage = new AccountPage(page);
-
-  await homePage.open();
-  await homePage.header.clickSignIn();
-  await loginPage.performLogin('customer@practicesoftwaretesting.com', 'welcome01');
-  await expect(page).toHaveURL('https://practicesoftwaretesting.com/account');
-  await expect(accountPage.pageTitle).toHaveText('My account');
-  await expect(accountPage.header.navMenu).toHaveText('Jane Doe');
-
+test('Verify login with valid credentials', async ({ app }) => {
+    await app.homePage.open();
+    await app.homePage.header.clickSignIn();
+    await app.loginPage.performLogin(USER_EMAIL, USER_PASSWORD);
+    await expect(app.page).toHaveURL(/\/account$/);
+    await expect(app.accountPage.pageTitle).toHaveText('My account');
+    await expect(app.accountPage.header.navMenu).toHaveText(USER_NAME);
 });
